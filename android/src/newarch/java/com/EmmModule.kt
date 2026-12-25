@@ -37,12 +37,12 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
   override fun getName(): String = EmmModuleImpl.NAME
 
   override fun onHostResume() {
-    implementation.handleHostResume(currentActivity, restrictionsReceiver)
+    implementation.handleHostResume(reactApplicationContext.currentActivity, restrictionsReceiver)
   }
 
   override fun onHostPause() {
     try {
-      currentActivity?.unregisterReceiver(restrictionsReceiver)
+      reactApplicationContext.currentActivity?.unregisterReceiver(restrictionsReceiver)
     } catch (e: IllegalArgumentException) {
       // Just ignore this cause the receiver wasn't registered for this activity
     }
@@ -56,7 +56,7 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
       return
     }
 
-    if (currentActivity == null) {
+    if (reactApplicationContext.currentActivity == null) {
       promise?.reject(E_ACTIVITY_DOES_NOT_EXIST, "Activity does not exist")
       return
     }
@@ -67,7 +67,7 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
     }
 
     authPromise = promise
-    implementation.authenticate(currentActivity, options, promise)
+    implementation.authenticate(reactApplicationContext.currentActivity, options, promise)
     authPromise = null
   }
 
@@ -76,17 +76,17 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
   }
 
   override fun setBlurScreen(enabled: Boolean) {
-    implementation.setBlurScreen(currentActivity, enabled)
+    implementation.setBlurScreen(reactApplicationContext.currentActivity, enabled)
   }
 
   override fun exitApp() {
-    implementation.exitApp(currentActivity)
+    implementation.exitApp(reactApplicationContext.currentActivity)
   }
 
   override fun getManagedConfig(): WritableMap = implementation.getManagedConfig()
 
   override fun openSecuritySettings() {
-    implementation.openSecuritySettings(currentActivity)
+    implementation.openSecuritySettings(reactApplicationContext.currentActivity)
   }
 
   override fun setAppGroupId(identifier: String?) {
